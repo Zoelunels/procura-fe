@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run build
+        env:
+          VITE_API_URL: http://localhost:8080
+      - name: Dependency audit
+        run: bun audit --audit-level=high
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t procura-fe:ci .
+      - name: Serve and probe
+        run: |
+          docker run -d --name fe -p 8088:8080 procura-fe:ci
+          sleep 3
+          curl -fsS http://localhost:8088/healthz
+          curl -fsS http://localhost:8088/orgs/some/deep/link | grep -q '<div id="root">'
+
+  # Integration environment: runs the real procura-be (from its own repository)
+  # and drives this frontend against it with Playwright. The frontend build does
+  # not depend on backend source; this job only consumes the backend as a service.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build-test
+    env:
+      JWT_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      CORS_ORIGINS: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/procura-be
+          path: backend
+      - name: Start procura-be
+        working-directory: backend
+        run: docker compose up -d --build --wait
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run e2e
+        env:
+          E2E_API_URL: http://localhost:8080
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+      - if: always()
+        working-directory: backend
+        run: docker compose logs api; docker compose down -v
