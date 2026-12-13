@@ -1,10 +1,12 @@
 # procura-fe
 
+[![CI](https://github.com/Zoelunels/procura-fe/actions/workflows/ci.yml/badge.svg)](https://github.com/Zoelunels/procura-fe/actions/workflows/ci.yml)
+
 The web app for **Procura**, a multi-tenant procurement platform: requisitions,
 approval chains, budgets, purchase orders, vendor performance and an audit log.
 
 This repository is the frontend only. It talks to
-the `procura-be` repository exclusively through the REST API documented in
+[procura-be](https://github.com/Zoelunels/procura-be) exclusively through the REST API documented in
 the backend's `API.md`, and builds and deploys on its own.
 
 ![Requisition approved](docs/screenshots/requisition-approved.png)
@@ -80,8 +82,8 @@ These are the results as last run locally on 2026-12-13:
 - `docker build` + run: serves the SPA with deep-link fallback, security headers
   and `/healthz`.
 
-CI is defined in `.github/workflows/ci.yml`. It has not run yet, because the
-repository has not been pushed.
+GitHub Actions (`.github/workflows/ci.yml`) passes on `main`, including the E2E
+job that starts procura-be from its own repository and runs Playwright against it.
 
 ## Documentation
 

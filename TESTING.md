@@ -55,5 +55,5 @@ Last local run (2026-12-13, Edge, procura-be on Bun, PostgreSQL 17):
 `.github/workflows/ci.yml` runs lint, typecheck, unit tests, a production build,
 `bun audit`, gitleaks and a Docker smoke test. An `e2e` job checks out
 `procura-be` from the same GitHub owner, starts it with Docker Compose, and runs
-Playwright with Chromium. It has not run yet, because neither repository is
-published.
+Playwright with Chromium. It passes on `main` (5 passed in the first green run,
+2026-12-13).
