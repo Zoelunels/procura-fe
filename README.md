@@ -6,8 +6,8 @@ The web app for **Procura**, a multi-tenant procurement platform: requisitions,
 approval chains, budgets, purchase orders, vendor performance and an audit log.
 
 This repository is the frontend only. It talks to
-[procura-be](https://github.com/Zoelunels/procura-be) exclusively through the REST API documented in
-the backend's `API.md`, and builds and deploys on its own.
+`procura-be` (a private repository) exclusively through the REST API documented in
+[docs/api/API.md](docs/api/API.md), and builds and deploys on its own.
 
 ![Requisition approved](docs/screenshots/requisition-approved.png)
 
@@ -83,7 +83,7 @@ These are the results as last run locally on 2026-12-13:
   and `/healthz`.
 
 GitHub Actions (`.github/workflows/ci.yml`) passes on `main`, including the E2E
-job that starts procura-be from its own repository and runs Playwright against it.
+job that starts procura-be from its own private repository (read-only deploy key) and runs Playwright against it.
 
 ## Documentation
 
